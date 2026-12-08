@@ -1,50 +1,75 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+<!--
+Sync Impact Report（首次制定；提交宪法前移除此临时审阅注释）
+- 版本变更：未制定（模板） → 1.0.0；首次确立项目治理原则。
+- 原则替换：
+  - 原则 1 名称占位符 → I. Specification First
+  - 原则 2 名称占位符 → II. Simplicity First
+  - 原则 3 名称占位符 → III. Separation of Concerns
+  - 原则 4 名称占位符 → IV. Testability
+  - 原则 5 名称占位符 → V. Data Integrity
+- 新增：VI. Specification Consistency；VII. Incremental Development；
+  项目范围与约束、开发流程及治理条款的具体内容。
+- 删除：无已生效条款；移除模板示例注释。
+- 后续 TODO：无。依赖模板与命令在运行时读取本宪法，本次未修改。
+-->
+
+# DataMatch Lite Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Specification First
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+新功能必须先形成明确的需求规格与可验证的验收条件，再进行技术设计和代码实现。
+未定义的行为必须先澄清或补充规格，确保实现有据可依。
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### II. Simplicity First
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+必须优先选择满足当前需求的简单、可维护方案。新增依赖、抽象或架构层次必须说明
+其解决的当前问题；不得仅为假设的未来需求增加复杂度。
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### III. Separation of Concerns
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+数据读取、解析与转换，核心对账业务逻辑，以及用户界面必须职责分离。
+核心对账逻辑不得依赖具体界面，以便独立验证与维护。
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### IV. Testability
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+核心数据处理和对账算法必须具备自动化测试，覆盖正常输入、边界情况及错误输入。
+修改相关逻辑时必须同步维护测试，并在交付前通过这些测试。
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+### V. Data Integrity
+
+不得静默丢弃数据或隐藏处理错误；无效、跳过或处理失败的记录必须明确报告原因。
+对账结果必须符合规格中的匹配规则，并能追溯至输入记录及使用的规则；
+处理不完整时必须明确标识，不得将其呈现为完整成功的结果。
+
+### VI. Specification Consistency
+
+需求规格、技术设计、任务和代码必须保持一致。需求变更必须同步更新受影响的文档、
+实现及测试；每项实现任务必须能对应到明确的需求或必要的技术支撑工作。
+
+### VII. Incremental Development
+
+开发必须采用可独立验证的小步迭代，优先完成满足核心对账需求的最小可用版本。
+每次迭代必须限定范围并验证完成结果，再扩展后续能力。
+
+## 项目范围与约束
+
+DataMatch Lite 是用于学习 Spec-Driven Development 的小型数据对账工具。
+设计与流程必须服务于学习目标和当前对账需求；技术选型在后续设计阶段确定。
+
+## 开发流程
+
+按需求规格 → 技术设计 → 任务拆分 → 实现与验证推进。
+每次交付必须检查验收条件、相关自动化测试及文档一致性；范围变化时先更新规格，
+再同步后续产物。
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+本宪法是项目开发与评审的最高约束。设计、任务与变更评审必须检查七项原则的遵守情况；
+发现偏离时必须在交付前修正，或先完成宪法修订。
+修订必须记录原因、影响和版本变化，经项目维护者确认后生效，并同步受影响的产物。
+版本遵循语义化规则：不兼容的原则删除或重定义升主版本，新增原则或实质扩展升次版本，
+不改变含义的澄清与文字修正升补丁版本。
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-08 | **Last Amended**: 2026-12-08
