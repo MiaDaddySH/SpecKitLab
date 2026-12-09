@@ -41,7 +41,7 @@
 - 标识与表头的“全空白”使用 `str.isspace()` 语义；空串也拒绝。对合法标识不做 strip、casefold 或 Unicode 归一化。
 - 金额仅移除解析副本两端 U+0020，接受 ASCII 语法 `[+-]?[0-9]+(?:\.[0-9]+)?`。
   不接受制表符、指数、千位分隔、货币符号、下划线、特殊值、全角数字、`.5` 或 `1.`。
-  这把 MVP 数字格式的低影响细节固定为明确默认，不增加清洗规则。
+  该字符集合与拒绝规则由规格 FR-007 明确规定，不增加清洗规则。
 - 直接从合规字符串创建 Decimal 并检查有限性。`10 == 10.00`，`-0 == 0`；
   无两位小数上限、无固定有效位上限，允许范围受文件大小限制。
 - 不使用 float、算术求差、量化或规范化；即使当前 Decimal context 精度较低，分类也不能改变。
@@ -56,7 +56,9 @@
 | ReconciliationResult | file1: ValidatedFile；file2: ValidatedFile；rows: tuple[ResultRow, ...]；summary: Summary | 两侧角色正确；每个并集 key 恰好出现一次 |
 
 结果引用不可变已验证记录，不重复复制金额/来源。Pandas 表、筛选视图和 CSV bytes 均为派生产物，
-不能成为结果真实性的来源。即使 rows 为空，结果仍是成功结果，不能用记录列表真假值判断成功。
+不能成为结果真实性的来源。明细表只含 key、category、双方 record_number 和 amount_raw；
+文件名及 Selection 作为共享明细上下文各展示一次，不能按结果行复制长元数据用于界面传输。
+即使 rows 为空，结果仍是成功结果，不能用记录列表真假值判断成功。
 
 分类不变量：
 
@@ -78,7 +80,9 @@ matched + amount_mismatch + only_file2 = 文件二记录数。
 结构化字段：`code`、`message`、`role`（可选）、`filename`（可选）、
 `record_numbers`（tuple，可空）、`field`（可空）、`physical_line`（可选诊断）。
 可定位的文件/记录/字段必须提供；表头错误不虚构数据记录 0。
-预计输入错误通过 `InputValidationError(issue)` 抛出；导出序列化错误通过 `ExportError(issue)`。
+预计输入错误通过 `InputValidationError(issue)` 抛出；导出配置、容量及序列化错误通过 `ExportError(issue)`。
+导出限额是运行配置，不是输入记录、金额或字段名的新约束；不增加实体字段。
+未设置时采用 64 MiB，超限只使本次导出失败，已有 ReconciliationResult 保持有效。
 错误码与函数失败语义在 [模块契约](contracts/module-interfaces.md) 中列出。
 
 只报告首个明确错误即可。解析和验证不得返回“成功部分 + 被跳过行”；

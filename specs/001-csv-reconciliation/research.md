@@ -50,7 +50,7 @@
 
 - **Decision**: 保留 `amount_raw`；只对解析副本移除两端 U+0020 空格，
   用 `[+-]?[0-9]+(?:\.[0-9]+)?` 做全文匹配，再从字符串构造有限 Decimal。
-  数字限定 ASCII 是 MVP 的明确格式假设；不改写或归一化输入原文。
+  数字限定 ASCII 及 CSV 引用拒绝规则已同步到规格 FR-007、FR-004 和 EC-02，不再仅作为设计层默认；不改写或归一化输入原文。
   相等性使用两个有限 Decimal 的直接 `==`，不做差值或金额汇总。
 - **Rationale**: 字符串构造保留数字信息；构造及有限数比较无需人为提高 context 精度。
   Decimal 本身还允许指数、特殊值等形式，所以构造成功不能代替格式验证。
@@ -62,6 +62,8 @@
 
 - **Decision**: 纯核心使用不可变标准库数据模型及字典匹配；展示层从已验证结果创建显式文本列的 DataFrame。
   不把 Decimal 转成 float，不从显示表反向构造导出，空侧由展示层显示“无记录”。
+  明细表只含六列逐条数据，双方文件名及选列在共享上下文各展示一次，避免长字段名重复传输。
+  CSV 文件接口仍按独立契约定义，不能从筛选明细表直接导出。
 - **Rationale**: 既使用指定的 Pandas，又避免自动类型、NA 识别和界面格式影响业务正确性。
 - **Alternatives considered**: Pandas merge 可实现连接，但本规模下标准字典更直接；
   没有必要引入 DataFrame 作为全部模块的公共数据模型。
@@ -89,12 +91,26 @@
   真实浏览器上传及下载另按 quickstart 手工验收。
 - **Rationale**: 核心逻辑可独立测试，UI 测试不替代真实浏览器文件传输验证。
   当前 AppTest 已支持 FileUploader 和 DownloadButton，不能沿用“均不支持”的旧假设。
+  金额验证测试核对原文及 Decimal 构造；金额分类测试必须在低 context 精度下调用真实 reconcile，断言相等与低位不同两种结果。
 - **Alternatives considered**: 本阶段不增加浏览器自动化框架、测试数据库或额外测试插件。
 - **Evidence**: [pytest 参数化](https://docs.pytest.org/en/stable/how-to/parametrize.html)、
   [tmp_path](https://docs.pytest.org/en/stable/how-to/tmp_path.html)、
   [AppTest 元素](https://docs.streamlit.io/develop/api-reference/app-testing/testing-element-classes)、
   [Streamlit 2026 发布记录](https://docs.streamlit.io/develop/quick-reference/release-notes/2026)。
   选定基线覆盖 1.56 增加的上传测试能力及 1.59 增加的下载控件测试能力。
+
+## R8. 导出容量采用可调整的运行参数
+
+- **Decision**: 按用户确认采用“容量不足时调大上限”的方案；默认 64 MiB，
+  `DATAMATCH_EXPORT_MAX_MIB` 可设为正整数 MiB。应用解析配置并显式传入纯导出函数，
+  不新增输入字段长度限制、设置页面、磁盘持久化或额外服务。
+- **Rationale**: 保持既定输入范围，以小型 MVP 的可配置资源边界处理元数据重复导致的导出膨胀。
+  按最终 UTF-8/QUOTE_ALL/CRLF 格式先准确计量，超限前不构造完整输出；
+  共享元数据计量结果复用，合法输出才逐行写字节缓冲区。
+- **Alternatives considered**: 固定不可调整的导出上限不符合用户偏好；
+  为文件名/列名另设长度上限会缩小输入范围；新增流式服务或文件存储超出当前 MVP 所需。
+- **Validation**: 大小等于上限、超过一字节、配置提高后允许、更低配置及非法配置、
+  长字段名膨胀拒绝均已由 T029、T031–T033、T035 验收；实际结果见 [validation.md](validation.md)。
 
 ## 研究出口
 
